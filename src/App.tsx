@@ -39,6 +39,13 @@ type ProcessEventResponse = {
   state: string;
 };
 
+type OrderHistoryEntry = {
+  eventType: string;
+  previousState: string;
+  newState: string;
+  timestamp: string;
+};
+
 type FormSubmitEvent = Parameters<NonNullable<ComponentPropsWithoutRef<"form">["onSubmit"]>>[0];
 
 async function requestJson<T>(path: string, init?: RequestInit): Promise<T> {
@@ -221,13 +228,16 @@ function CreateOrderScreen() {
 function GetOrderScreen() {
   const [orderId, setOrderId] = useState("");
   const [order, setOrder] = useState<OrderResponse | null>(null);
+  const [history, setHistory] = useState<OrderHistoryEntry[]>([]);
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
+  
 
   const handleSubmit = async (event: FormSubmitEvent) => {
     event.preventDefault();
     setError("");
     setOrder(null);
+    setHistory([]);
 
     if (!orderId.trim()) {
       setError("Enter an order id.");
@@ -237,8 +247,17 @@ function GetOrderScreen() {
     setLoading(true);
 
     try {
-      const response = await requestJson<OrderResponse>(`/orders/${orderId.trim()}`);
-      setOrder(response);
+      const trimmedOrderId = orderId.trim();
+
+      const [orderResponse, historyResponse] = await Promise.all([
+        requestJson<OrderResponse>(`/orders/${trimmedOrderId}`),
+        requestJson<OrderHistoryEntry[]>(
+          `/orders/${trimmedOrderId}/history`,
+        ),
+      ]);
+
+      setOrder(orderResponse);
+      setHistory(historyResponse);
     } catch (submitError) {
       setError(submitError instanceof Error ? submitError.message : "Unexpected error");
     } finally {
@@ -279,6 +298,35 @@ function GetOrderScreen() {
           <p>ID: {order.id}</p>
           <p>Product IDs: {order.productIds.join(", ")}</p>
           <p>Amount: {order.amount}</p>
+          {history.length > 0 && (
+            <>
+              <h3>Event History</h3>
+
+              <table>
+                <thead>
+                  <tr>
+                    <th>Event</th>
+                    <th>Previous</th>
+                    <th>New</th>
+                    <th>Timestamp</th>
+                  </tr>
+                </thead>
+
+                <tbody>
+                  {history.map((entry, index) => (
+                    <tr key={index}>
+                      <td>{entry.eventType}</td>
+                      <td>{entry.previousState}</td>
+                      <td>{entry.newState}</td>
+                      <td>
+                        {new Date(entry.timestamp).toLocaleString()}
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </>
+          )}          
         </div>
       ) : null}
     </section>
