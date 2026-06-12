@@ -20,6 +20,16 @@ const ORDER_EVENTS = [
   "deliveryIssue",
 ] as const;
 
+const ORDER_STATES = [
+  "Pending",
+  "OnHold",
+  "PendingPayment",
+  "Confirmed",
+  "Processing",
+  "Shipped",
+  "Delivered",
+] as const;
+
 type OrderEvent = (typeof ORDER_EVENTS)[number];
 
 type CreateOrderResponse = {
@@ -294,6 +304,36 @@ function GetOrderScreen() {
           <div>
             <span className="result-label">Current State</span>
             <strong>{order.state}</strong>
+          </div>
+          <div style={{ marginTop: "1rem" }}>
+            <h3>State Machine</h3>
+
+            <div
+              style={{
+                display: "flex",
+                flexWrap: "wrap",
+                gap: "0.5rem",
+                alignItems: "center",
+              }}
+            >
+              {ORDER_STATES.map((state) => (
+                <div
+                  key={state}
+                  style={{
+                    padding: "0.5rem 0.75rem",
+                    borderRadius: "8px",
+                    border: "1px solid #ccc",
+                    fontWeight: state === order.state ? "bold" : "normal",
+                    backgroundColor:
+                      state === order.state ? "#4f46e5" : "transparent",
+                    color:
+                      state === order.state ? "white" : "inherit",
+                  }}
+                >
+                  {state}
+                </div>
+              ))}
+            </div>
           </div>
           <p>ID: {order.id}</p>
           <p>Product IDs: {order.productIds.join(", ")}</p>
