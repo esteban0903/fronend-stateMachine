@@ -1,9 +1,9 @@
 import { useState } from "react";
 import type { ComponentPropsWithoutRef } from "react";
-
+const API_BASE_URL = import.meta.env.VITE_API_BASE_URL;
 type Screen = "create" | "get" | "process";
 
-const API_BASE_URL = "https://w24fsgkq27.execute-api.us-east-1.amazonaws.com/Prod";
+
 
 const ORDER_EVENTS = [
   "pendingBiometricalVerification",
