@@ -3,3 +3,4 @@ dist/
 *.tsbuildinfo
 npm-debug.log*
 .env
+.env.*
